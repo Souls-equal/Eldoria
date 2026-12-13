@@ -75,7 +75,7 @@ export function harvestAll(playerId, session, now = getNow()) {
     // Une culture donne aussi son produit : la ferme alimente l'artisanat.
     if (hasApi("giveItem")) {
       try {
-        api.giveItem(playerId, crop.block, 1);
+        api.giveItem(playerId, crop.item, crop.amount || 1);
       } catch (error) {
         reportError("farm:giveItem", error);
       }
