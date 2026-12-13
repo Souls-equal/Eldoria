@@ -20,6 +20,7 @@ import { hasApi, reportError } from "../utils/safe.js";
 import { setTimeout as schedule } from "../utils/scheduler.js";
 import { notify } from "./hud.js";
 import { recordHarvest } from "./economyService.js";
+import { miningMultiplier } from "./combatService.js";
 import { handleLootGain } from "./contractService.js";
 import { markDirty } from "./session.js";
 
@@ -95,7 +96,7 @@ export function onBlockBroken(playerId, session, x, y, z, fromBlock) {
     return "preventChange";
   }
 
-  const amount = yieldFor(material, tool);
+  const amount = Math.max(1, Math.round(yieldFor(material, tool) * miningMultiplier(session)));
   if (hasApi("giveItem")) {
     try {
       api.giveItem(playerId, material.item, amount);

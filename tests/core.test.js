@@ -20,7 +20,7 @@ import { rollLoot, moneyDrop, equipmentDropChance, lootRarityRoll, passes } from
 import { cropForPlot, plotState, plotRemainingMs, growDurationMs, CROP_TYPES } from "../src/core/farming.js";
 import { createCharacter, parseSave, serialize, normalizeCharacter } from "../src/core/playerData.js";
 import { grantXp, spendAttributePoint, chooseClass, upgradeSkill, canEvolve, skillLevel, MAX_SKILL_LEVEL } from "../src/core/progression.js";
-import { ITEMS } from "../src/data/items.js";
+import { ITEMS, CONSUMABLES } from "../src/data/items.js";
 
 /* ------------------------------------------------------------ leveling --- */
 
@@ -386,4 +386,31 @@ test("une compétence monte jusqu'au plafond et pas au-delà", () => {
   assert.equal(skillLevel(character, "shield_bash"), MAX_SKILL_LEVEL);
   assert.equal(upgradeSkill(character, "shield_bash").ok, false);
   assert.equal(character.skillPoints, 10 - MAX_SKILL_LEVEL, "a refused upgrade costs nothing");
+});
+
+/* --------------------------------------------------------- consommables --- */
+
+test("chaque consommable a un effet que le service sait appliquer", () => {
+  // Un effet inconnu ne lève pas : la potion serait consommée pour rien.
+  const handled = new Set(["heal", "stamina", "attack", "haste", "mining", "regen"]);
+  for (const entry of CONSUMABLES) {
+    assert.ok(handled.has(entry.effect), `${entry.id} has a known effect`);
+    assert.ok(entry.amount > 0, `${entry.id} heals or boosts something`);
+    if (entry.effect !== "heal" && entry.effect !== "stamina") {
+      assert.ok(entry.seconds > 0, `${entry.id} lasts for a while`);
+    }
+    assert.ok(ITEMS.get(entry.id), `${entry.id} is registered`);
+  }
+});
+
+test("les arbalètes font plus mal par tir mais tirent plus lentement", () => {
+  const bows = [...ITEMS.values()].filter((entry) => entry.type === "bow");
+  const crossbows = [...ITEMS.values()].filter((entry) => entry.type === "crossbow");
+  assert.ok(crossbows.length >= 5, "one crossbow per tier");
+  for (const bow of bows) {
+    const twin = crossbows.find((entry) => entry.tier === bow.tier);
+    assert.ok(twin, `tier ${bow.tier} has a crossbow`);
+    assert.ok(twin.baseDamage > bow.baseDamage, `tier ${bow.tier} crossbow hits harder`);
+    assert.ok(twin.speed < bow.speed, `tier ${bow.tier} crossbow is slower`);
+  }
 });

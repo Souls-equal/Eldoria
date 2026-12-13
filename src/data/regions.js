@@ -74,7 +74,7 @@ export const REGIONS = [
     ecology: "forest",
     rewardMultiplier: 1.6,
     colour: "#66bbaa",
-    icon: "Spider",
+    icon: "Cobweb",
     hazards: ["stalkers"],
     respawnAt: [-170, 82, 40],
   },

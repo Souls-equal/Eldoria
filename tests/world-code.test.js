@@ -15,6 +15,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, extractText, extractColors, EMOJI_REGEX, CSS_COLOUR } from "./support/harness.js";
+import { readBlockNames } from "./support/block-names.js";
 
 const SAVE_KEY = "EldoriaData";
 
@@ -27,7 +28,12 @@ test("le monde démarre sans exception et pose le village", () => {
   // Le village est posé progressivement : après quelques ticks, des blocs existent.
   assert.ok(server.blocks.size > 0, "the village is built by the code");
   const written = new Set(server.blocks.values());
-  assert.ok(written.has("Grass Block") || written.has("Dirt Path"), "the plateau has a floor");
+  assert.ok(written.has("Grass Block"), "the plateau has a floor");
+  // Aucun bloc hors de la liste officielle : `setBlock` sur un nom inconnu ne
+  // lève pas, il ne fait rien, et le bug serait invisible.
+  const known = readBlockNames();
+  const unknown = [...written].filter((block) => block !== "Air" && !known.has(block));
+  assert.deepEqual(unknown, [], "every written block exists in the official list");
 });
 
 test("un joueur qui se connecte obtient une sauvegarde et un HUD", () => {
@@ -133,6 +139,28 @@ test("les PNJ répondent au clic et à la touche d'interaction", () => {
   server.click(1, meshId);
   server.tick(2);
   assert.ok(server.allText(1).length > 0);
+});
+
+test("une potion de force se boit et apparaît dans la sidebar, puis expire", () => {
+  const server = createServer({ inventory: { "Strength Potion": 3 } });
+  server.join(1);
+  server.tick();
+  server.command(1, "eld use strength");
+  assert.match(server.sandbox.Eldoria.sidebar(1) ? extractText(server.sandbox.Eldoria.sidebar(1)).join("") : "", /STR 25%/, "the strength buff is shown");
+
+  // La durée de la potion est de 60 s : au-delà, le buff disparaît de lui-même.
+  server.advance(120_000);
+  server.tick();
+  const later = extractText(server.sandbox.Eldoria.sidebar(1)).join("");
+  assert.doesNotMatch(later, /STR 25%/, "an expired buff disappears on its own");
+});
+
+test("une potion absente de l'inventaire est refusée sans rien consommer", () => {
+  const server = createServer({ inventory: {} });
+  server.join(1);
+  server.tick();
+  server.command(1, "eld use haste");
+  assert.match(server.allText(1), /none of that/i);
 });
 
 test("la récolte refuse un mauvais outil et donne la ressource au bon", () => {

@@ -150,7 +150,10 @@ recette qui produit un objet absent, ni d'objet équipable impossible à fabriqu
 ## 9. Interface
 
 La sidebar est construite par `buildSidebar` (testable) puis envoyée par
-`pushSidebar` : niveau, XP, vie, stamina, région, contrat, argent, attributs. Les
+`pushSidebar` : niveau, XP, vie, stamina, région, buffs actifs, contrat, argent,
+attributs. Son budget de charge utile est passé de 1 350 à 2 100 caractères : les
+six blocs fixes saturaient déjà l'ancienne valeur, donc le contrat et les buffs
+étaient silencieusement coupés par `fitTextStyling`. Les
 messages de session sont **empilés** puis vidés vers le chat au tick suivant, ce
 qui évite d'envoyer quinze messages pour un seul coup et évite de perdre ceux
 émis depuis un callback de combat.
@@ -161,13 +164,27 @@ qui évite d'envoyer quinze messages pour un seul coup et évite de perdre ceux
   attend un tick, valeur standard des projets précédents.
 - Les noms de monstres acceptés par le serveur : `MOBS` nomme des types utilisés
   par les jeux du propriétaire ; un refus est absorbé et journalisé une fois.
-- Les blocs de monde (`src/data/blocks.js`) : ce sont les blocs des projets
-  précédents, pas la liste des objets. `/eld debug` sert à les vérifier en jeu.
+- Les blocs de monde : ils sont désormais vérifiés **au build** contre la liste
+  officielle (`src/data/block-names.txt`) et par un test qui relit les blocs posés
+  par le village. Reste non testable le rendu réel de ces blocs sur un serveur.
+- L'effet visuel des buffs (vitesse, hâte) : le code pose `speed` dans les
+  modificateurs mais c'est le moteur qui décide s'il l'applique au déplacement.
 - Les limites de charge utile de l'UI dans la vraie version du moteur : le code
   applique les budgets connus (1 350 caractères) et les tests vérifient l'absence
   d'emoji et de couleur invalide, pas le comportement du pont QuickJS.
 
-## 11. Feuille de route
+## 11. Potions et buffs
+
+`CONSUMABLES` déclare six effets : `heal`, `stamina`, `attack` (force),
+`haste` (vitesse), `mining` (rendement de récolte) et `regen` (PV par seconde).
+`useConsumable` retire l'objet, pose les champs `*Bonus` / `*Until` dans
+`session.buffs`, et rien d'autre : un buff expiré n'est jamais nettoyé par un
+tick, il cesse simplement d'être lu. C'est volontaire — un buff qui dépend d'un
+tick sauté resterait actif pour toujours. Le buff de récolte est appliqué dans
+`onBlockBroken`, le buff de régénération dans `regenTick`, les autres dans
+`activeBuffs`.
+
+## 12. Feuille de route
 
 Voir [`ROADMAP_STATUS.md`](ROADMAP_STATUS.md) : ce qui est fait, ce qui est
 partiel et pourquoi, phase par phase.

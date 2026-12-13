@@ -44,6 +44,50 @@ const CALLBACKS = [
 /** Noms qui doivent rester lisibles en jeu (diagnostics, surface publique). */
 const ANCHORED_GLOBALS = ["globalThis.Eldoria"];
 
+function readBlockNames() {
+  try {
+    return new Set(
+      fs.readFileSync(path.join(ROOT, "src", "data", "block-names.txt"), "utf8")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#")),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Les blocs de `src/data/blocks.js` et les cultures visuelles de
+ * `src/core/farming.js` sont vérifiés contre la liste officielle.
+ *
+ * C'est ce contrôle qui a attrapé `Dirt Path` et `Cobblestone`, que Bloxd ne
+ * connaît pas : un `setBlock` sur un nom inconnu ne lève pas, il ne fait rien.
+ */
+function validateBlockNames() {
+  const blockNames = readBlockNames();
+  if (!blockNames) return;
+  const unknown = new Set();
+  const scan = (file, pattern) => {
+    let source = "";
+    try {
+      source = fs.readFileSync(file, "utf8");
+    } catch (_) {
+      return;
+    }
+    for (const match of source.matchAll(pattern)) {
+      const name = match[1];
+      if (name === "Air") continue;
+      if (!blockNames.has(name)) unknown.add(name);
+    }
+  };
+  scan(path.join(ROOT, "src", "data", "blocks.js"), /:\s*"([^"]+)"/g);
+  scan(path.join(ROOT, "src", "core", "farming.js"), /crop:\s*"([^"]+)"/g);
+  if (unknown.size) {
+    throw new Error(`Blocks the game does not know: ${[...unknown].join(", ")}`);
+  }
+}
+
 function readItemNames() {
   try {
     return new Set(
@@ -125,6 +169,7 @@ function validate(code) {
     if (!code.includes(call)) throw new Error(`${call} is not called anywhere in the bundle`);
   }
   validateItemNames(code);
+  validateBlockNames();
 }
 
 function options(write, minifyIdentifiers) {

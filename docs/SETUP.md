@@ -125,54 +125,63 @@ Plus deux recettes de fonte : `2 Raw Iron + 1 Coal → Iron Bar`, `2 Raw Gold + 
 
 ---
 
-## 3. Ce que je dois vérifier avec toi (blocs et mobs)
+## 3. Blocs et mobs : confirmés par la liste officielle
 
-### 3.1 Blocs de monde à confirmer en jeu
+La liste officielle des blocs est arrivée : elle est versionnée dans
+`src/data/block-names.txt` (racines des blocs Bloxd) et le **build la vérifie**.
+Un nom de bloc absent de la liste fait échouer `npm run build`, et un test de bout
+en bout relit tous les blocs écrits par le village pour vérifier qu'ils existent.
+C'est nécessaire parce que `setBlock` avec un nom inconnu ne lève pas : il ne fait
+rien, donc un village invisible serait un bug silencieux.
 
-Ces noms viennent de tes projets précédents ou sont des blocs de base de Bloxd.
-Ils servent au village et à la récolte. **Le build ne peut pas les vérifier** (la
-liste des objets n'est pas la liste des blocs).
+### 3.1 Blocs réellement utilisés
 
-| Usage | Bloc utilisé |
+| Usage | Bloc |
 | --- | --- |
 | sol du plateau | `Grass Block` |
-| chemin | `Dirt Path` |
+| chemin | `Dirt` |
 | fondation | `Stone` |
 | muret | `Stone`, `Stone Bricks` |
-| dalles des PNJ | `Cobblestone` |
+| dalles des PNJ | `Smooth Stone` |
 | ressource épuisée | `Bedrock` |
 | bois | `Maple Log` |
 | minerais | `Stone`, `Coal Ore`, `Iron Ore`, `Gold Ore`, `Diamond Ore`, `Moonstone Ore` |
 
-**Ce que j'ai besoin** : dis-moi simplement si `Dirt Path` existe dans ton monde
-(c'est le seul dont je ne suis pas sûr à 100 %). Les autres sont soit dans tes
-anciens cadeaux, soit des blocs de base. Un `/eld debug` en jeu confirmera le reste.
+Corrections faites grâce à la liste : `Dirt Path` n'existe pas (c'est `Dirt`) et
+`Cobblestone` non plus (remplacé par `Smooth Stone`). Idem pour `Lava`, présent
+dans le jeu mais avec `Placed Lava` comme variante ; les deux figurent dans la liste.
 
-### 3.2 Noms de monstres
+### 3.2 Monstres
 
-J'utilise 21 types, dont ceux de Dungeon-Break : `Zombie`, `Skeleton`, `Wolf`,
-`Spider`, `Cave Golem`, `Lil Knight`, `Furnace Knight`, `Armour Collector`,
-`Draugr Zombie`, `Draugr Skeleton`, `Draugr Knight`, `Scorpion`, `Slime`,
-`Ice Golem`, `Void Wraith`.
+Les trois types inventés ont été remplacés par de vrais mobs :
 
-Un nom refusé par le serveur est **absorbé** (journalisé une fois, jamais
-redemandé), donc rien ne casse. Mais **deux noms sont à confirmer** : `Ice Golem`
-et `Void Wraith`, que je n'ai vus dans aucun de tes jeux.
+| Avant (inventé) | Après (réel) |
+| --- | --- |
+| `Spider` | `Stalker` |
+| `Ice Golem` | `Frost Golem` |
+| `Void Wraith` | `Frost Wraith` |
 
-**Réponse possible** : « aucun souci » ou « remplace Void Wraith par X ».
+Le reste (`Zombie`, `Skeleton`, `Wolf`, `Cave Golem`, `Lil Knight`,
+`Furnace Knight`, `Armour Collector`, `Draugr *`, `Scorpion`, `Slime`,
+`Frost Golem`) vient de la liste `Caught Mob` et de tes projets précédents. Un nom
+refusé par le serveur reste absorbé (journalisé une fois, jamais redemandé).
 
-### 3.3 Objets utilisés dans le butin
+### 3.3 Objets
 
-J'ai dû adapter deux choses parce qu'**il n'existe pas d'objet `Stone`** chez Bloxd :
+Deux adaptations, toujours valides :
 
-- la pierre récoltée donne des **`Pebble`** ;
+- pas d'objet `Stone` : la pierre récoltée donne des **`Pebble`** ;
 - le butin des trolls donne du `Coal` au lieu de `Stone`.
 
-Et la ferme donne des objets réels : `Bowl of Cranberries`, `Bread`, `Corn`,
-`Pumpkin Pie`. Si tu préfères d'autres cultures (par exemple `Gold Crop`, qui
-existe et sonne très Eldoria), dis-le.
+La ferme donne des objets réels : `Bowl of Cranberries`, `Bread`, `Corn`,
+`Pumpkin Pie`. Les cultures visibles au sol sont les vrais blocs de culture
+(`Cranberries`, `Wheat`, `Corn Plant`, `Pumpkin`), également vérifiés par le build.
 
----
+### 3.4 Ce qui reste à confirmer en jeu
+
+- les **coordonnées** du village (`src/config.js`, `BASE`) ;
+- le comportement de `setHealth` et `getMobSetting` selon la version du moteur ;
+- le rendu réel des icônes (`Gold Crop`, `Cobweb`, `Moonstone`...) dans la sidebar.
 
 ## 4. Décisions de game design à trancher
 
@@ -202,7 +211,7 @@ existe et sonne très Eldoria), dis-le.
 | 3 | **Le spawn natif du jeu est-il actif ?** | si oui, mon `onRespawnRequest` entre en concurrence |
 | 4 | **Les blocs sont-ils cassables partout ?** | la récolte intercepte `onPlayerAttemptChangeBlock` |
 | 5 | **Limite de joueurs simultanés** | calibre le budget de mobs (60 aujourd'hui) |
-| 6 | **Un accès à `Bloxdy/code-api` ou aux notes de version** | pour vérifier `Dirt Path`, `Ice Golem`, `setHealth` |
+| 6 | **Un accès à `Bloxdy/code-api` ou aux notes de version** | pour vérifier `setHealth` et `getMobSetting` |
 
 ---
 
@@ -213,7 +222,7 @@ suite sans bloquer :
 
 1. **Le village** : « garde 0, 80, 0 » ou les vraies coordonnées.
 2. **Le PvP** : garde les trois zones, ou liste celles que tu veux.
-3. **`Dirt Path` existe ?** et **`Ice Golem` / `Void Wraith` existent ?**
+3. **Les décisions de game design** (section 4) : celles qui bloquent la suite.
 
 Le reste peut venir après. Chaque réponse modifie une seule table :
 `src/config.js` pour le village, `src/data/regions.js` pour les zones,

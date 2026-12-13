@@ -87,6 +87,7 @@ export const PALETTE = {
   error: "#ff6b6b",
   barBg: "#1c2230",
   panel: "#101620",
+  buff: "#c9b6ff",
 };
 
 export const TIMING = {
