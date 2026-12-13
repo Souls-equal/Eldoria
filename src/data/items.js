@@ -48,6 +48,14 @@ export const WEAPONS = [
   { id: "gold_bow", name: "Gold Bow", item: "Gold Bow", tier: 4, class: "archer", type: "bow", baseDamage: 34, speed: 1, staminaCost: 7, price: 2000 },
   { id: "diamond_bow", name: "Diamond Bow", item: "Diamond Bow", tier: 5, class: "archer", type: "bow", baseDamage: 46, speed: 1.05, staminaCost: 8, price: 5000 },
 
+  // Arbalètes : plus lentes, plus lourdes, plus de dégâts par tir. C'est la voie
+  // Crossbowman qui les rend intéressantes (`src/data/classes.js`).
+  { id: "wood_crossbow", name: "Wood Crossbow", item: "Wood Crossbow", tier: 1, class: "archer", type: "crossbow", baseDamage: 12, speed: 0.65, staminaCost: 7, price: 90 },
+  { id: "stone_crossbow", name: "Stone Crossbow", item: "Stone Crossbow", tier: 2, class: "archer", type: "crossbow", baseDamage: 21, speed: 0.65, staminaCost: 8, price: 300 },
+  { id: "iron_crossbow", name: "Iron Crossbow", item: "Iron Crossbow", tier: 3, class: "archer", type: "crossbow", baseDamage: 32, speed: 0.7, staminaCost: 9, price: 900 },
+  { id: "gold_crossbow", name: "Gold Crossbow", item: "Gold Crossbow", tier: 4, class: "archer", type: "crossbow", baseDamage: 43, speed: 0.72, staminaCost: 9, price: 2300 },
+  { id: "diamond_crossbow", name: "Diamond Crossbow", item: "Diamond Crossbow", tier: 5, class: "archer", type: "crossbow", baseDamage: 58, speed: 0.75, staminaCost: 10, price: 5600 },
+
   { id: "wood_dagger", name: "Wood Dagger", item: "Wood Dagger", tier: 1, class: "assassin", type: "dagger", baseDamage: 6, speed: 1.4, staminaCost: 4, price: 55 },
   { id: "iron_dagger", name: "Iron Dagger", item: "Iron Dagger", tier: 2, class: "assassin", type: "dagger", baseDamage: 11, speed: 1.45, staminaCost: 4, price: 220 },
   { id: "gold_dagger", name: "Gold Dagger", item: "Gold Dagger", tier: 3, class: "assassin", type: "dagger", baseDamage: 17, speed: 1.5, staminaCost: 5, price: 720 },
@@ -99,12 +107,25 @@ export const MATERIALS = [
   { id: "moonstone", name: "Moonstone", item: "Moonstone", block: "Moonstone Ore", tier: 5, tool: "pickaxe", seconds: 9, price: 330 },
 ];
 
+/*
+ * Consommables. `effect` est traité par `src/game/farmService.js` :
+ *   heal     -> rend des PV immédiatement
+ *   stamina  -> rend de la stamina
+ *   regen    -> soigne `amount` PV par seconde pendant `seconds`
+ *   attack   -> +`amount` % de dégâts pendant `seconds`
+ *   haste    -> +`amount` % de vitesse pendant `seconds`
+ *   mining   -> +`amount` % de rendement de récolte pendant `seconds`
+ */
 export const CONSUMABLES = [
   { id: "cranberry", name: "Cranberry Bowl", item: "Bowl of Cranberries", effect: "heal", amount: 30, price: 18 },
   { id: "bread", name: "Bread", item: "Bread", effect: "heal", amount: 55, price: 36 },
   { id: "soup", name: "Mushroom Soup", item: "Mushroom Soup", effect: "heal", amount: 110, price: 84 },
   { id: "speed_potion", name: "Speed Draught", item: "Speed Potion", effect: "stamina", amount: 65, price: 60 },
-  { id: "strength_potion", name: "Strength Draught", item: "Strength Potion", effect: "attack", amount: 25, price: 140 },
+  { id: "strength_potion", name: "Strength Draught", item: "Strength Potion", effect: "attack", amount: 25, seconds: 60, price: 140 },
+  { id: "regen_potion", name: "Regeneration Draught", item: "Regeneration Potion", effect: "regen", amount: 6, seconds: 20, price: 120 },
+  { id: "healing_potion", name: "Healing Draught", item: "Instant Healing Potion", effect: "heal", amount: 180, price: 160 },
+  { id: "haste_potion", name: "Haste Draught", item: "Haste Potion", effect: "haste", amount: 20, seconds: 45, price: 130 },
+  { id: "mining_potion", name: "Miner's Draught", item: "Mining Yield Potion", effect: "mining", amount: 50, seconds: 120, price: 150 },
 ];
 
 export const TOOLS = [

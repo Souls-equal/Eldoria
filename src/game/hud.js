@@ -18,6 +18,28 @@ import { getNow } from "../utils/safe.js";
 
 const SIDEBAR_BAR = { height: "12px", width: "150px" };
 
+/**
+ * Buffs actifs, en texte court : `STR 25% 41s`. Les dates de fin viennent de
+ * `session.buffs`, remplies par `useConsumable`. Un buff expiré disparaît de
+ * lui-même, sans nettoyage.
+ */
+export function describeBuffs(session, now = getNow()) {
+  const buffs = session.buffs || {};
+  const out = [];
+  const add = (label, bonus, until) => {
+    if (!(bonus > 0) || !until || now >= until) return;
+    const seconds = Math.max(0, Math.ceil((until - now) / 1000));
+    out.push(`${label} ${Math.round(bonus * 100)}% ${seconds}s`);
+  };
+  add("STR", buffs.attackBonus, buffs.attackUntil);
+  add("SPD", buffs.hasteBonus, buffs.hasteUntil);
+  add("MINE", buffs.miningBonus, buffs.miningUntil);
+  if (buffs.regenUntil && now < buffs.regenUntil && buffs.regenPerSecond > 0) {
+    out.push(`REGEN ${Math.round(buffs.regenPerSecond)}/s ${Math.ceil((buffs.regenUntil - now) / 1000)}s`);
+  }
+  return out;
+}
+
 function bar(fraction, colour) {
   const value = progressBar(fraction, colour);
   value.size = SIDEBAR_BAR;
@@ -82,6 +104,11 @@ export function buildSidebar(session) {
   if (region) {
     lines.push(icon(region.icon, region.colour, "13px"), bold(` ${region.name}`, region.colour));
     lines.push(t(`\nLevels ${region.minLevel}-${region.maxLevel}${region.safe ? " - safe" : ""}\n`, PALETTE.soft, { fontSize: "11px" }));
+  }
+
+  const buffLines = describeBuffs(session);
+  if (buffLines.length) {
+    lines.push(t(`\n${buffLines.join("  ")}`, PALETTE.buff, { fontSize: "11px" }));
   }
 
   if (contract) {

@@ -13,7 +13,13 @@
 import { PALETTE } from "../config.js";
 
 export const BUDGET_MESSAGE = 1350;
-export const BUDGET_SIDEBAR = 1350;
+/*
+ * La sidebar est ré-envoyée toutes les secondes : son budget compte. 1350 était
+ * déjà saturé par les six blocs fixes (niveau, XP, PV, stamina, région, argent),
+ * donc tout ajout (contrat, buffs, points) était silencieusement coupé par
+ * `fitTextStyling`. Les valeurs ci-dessous laissent de la marge aux lignes rares.
+ */
+export const BUDGET_SIDEBAR = 2100;
 export const BUDGET_SHOP = 1400;
 
 export function measurePayload(value) {

@@ -73,7 +73,7 @@ Warlord, Sharpshooter, Ranger, Crossbowman, Shadow, Duelist, Trickster.
 | 5.3 | Attack System | partiel | frappe lourde définie ; raccourci clavier à brancher |
 | 5.4 | Defense System | livré | réduction asymptotique + équipement |
 | 5.5 | Dodge System | livré | esquive dérivée de l'agilité |
-| 5.6 | Weapon System | livré | 16 armes, quatre paliers, trois familles |
+| 5.6 | Weapon System | livré | armes de mêlée et arcs, cinq paliers, plus cinq arbalètes |
 | 5.7 | Projectile System | à faire | arcs utilisent les flèches du moteur |
 | 5.8 | Hit Detection | livré (délégué au moteur) |
 | 5.9 | Cooldown System | livré | compétences et potions |
@@ -120,6 +120,8 @@ Warlord, Sharpshooter, Ranger, Crossbowman, Shadow, Duelist, Trickster.
 | 8.6 | Crafting | livré | recettes générées, fonte incluse |
 | 8.7 | Equipment Upgrading | livré | `/eld upgrade` monte la rareté |
 | 8.8 | Shop Stock | partiel | stock fixe, pas encore de rotation |
+| 8.9 | Potions et buffs | livré | six potions réelles (force, hâte, mine, régén, soin, stamina), buffs lus à l'usage et affichés en sidebar |
+| 8.10 | Arbalètes | livré | cinq paliers, plus lent et plus fort que l'arc correspondant |
 
 ## Phase 9 — Quêtes et activités
 
@@ -161,7 +163,7 @@ budget de mobs) ; la génération reprendra l'approche `copyChunk` de Dungeon-Br
 | 12.9 | Notifications | livré (messages empilés, son, particules) |
 | 12.10 | Balancing | partiel — courbes définies, à mesurer en jeu |
 | 12.11 | Optimization | livré (budgets, plafonds, tick borné) |
-| 12.12 | Testing | livré (53 tests, dont 18 de bout en bout sur le vrai bundle) |
+| 12.12 | Testing | livré (57 tests, dont 20 de bout en bout sur le vrai bundle) |
 
 ## Prochaines étapes proposées
 

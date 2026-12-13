@@ -44,6 +44,7 @@ import {
 import { registerItemStats, forgetItemStats } from "./game/itemService.js";
 import { addXp, addMoney } from "./game/progressionService.js";
 import {
+  applyRegenBuffs,
   handlePlayerDeath,
   onMobDamagePlayer,
   onMobKilled,
@@ -475,6 +476,13 @@ function regenTick(playerId, session, now) {
   const dt = Math.max(0, Math.min(1000, now - (session.lastRegenAt || now)));
   session.lastRegenAt = now;
   if (dt <= 0) return;
+  // Potions de régénération : soignent même en combat, contrairement à la
+  // régénération naturelle ci-dessous.
+  try {
+    applyRegenBuffs(playerId, session, dt, now);
+  } catch (error) {
+    reportError("tick:regenBuff", error);
+  }
   const inCombat = isInCombat(session.lastCombatAt, now);
   if (!inCombat && !session.dead) {
     const heal = (session.stats.maxHealth * 0.012 * dt) / 1000;

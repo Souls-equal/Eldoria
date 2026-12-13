@@ -28,13 +28,46 @@ import { giveItemStack } from "./itemService.js";
 import { checkAchievements } from "./achievements.js";
 import { handleContractKill, handleLootGain } from "./contractService.js";
 
-/** Multiplicateur du buff de force acheté, s'il est encore actif. */
-function activeBuffs(session, now) {
+/*
+ * Buffs temporaires, posés par les potions (`useConsumable`).
+ *
+ * Trois formes : `attackBonus` (dégâts), `hasteBonus` (vitesse) et
+ * `miningBonus` (rendement de récolte), chacune avec sa date de fin. Les champs
+ * sont lus à chaque frappe : un buff expiré n'a jamais besoin d'être nettoyé par
+ * un tick, ce qui évite un état fantôme si un tick est sauté.
+ */
+export function activeBuffs(session, now) {
   const buffs = {};
   if (session.buffs.attackUntil && now < session.buffs.attackUntil) {
     buffs.damageMultiplier = 1 + (session.buffs.attackBonus || 0);
   }
+  if (session.buffs.hasteUntil && now < session.buffs.hasteUntil) {
+    buffs.speed = (buffs.speed || 0) + (session.buffs.hasteBonus || 0);
+  }
   return buffs;
+}
+
+/** Rendement de récolte multiplié par le buff de mineur, s'il est actif. */
+export function miningMultiplier(session, now = getNow()) {
+  if (!session.buffs.miningUntil || now >= session.buffs.miningUntil) return 1;
+  return 1 + (session.buffs.miningBonus || 0);
+}
+
+/** Effet `regen` : des PV par seconde tant que la date de fin court. */
+export function applyRegenBuffs(playerId, session, dtMs, now) {
+  const until = session.buffs.regenUntil || 0;
+  if (!until || now >= until || session.dead) return 0;
+  const perSecond = session.buffs.regenPerSecond || 0;
+  if (!(perSecond > 0)) return 0;
+  const before = session.vitals.health;
+  session.vitals.health = Math.min(session.vitals.maxHealth, before + (perSecond * dtMs) / 1000);
+  const healed = session.vitals.health - before;
+  if (healed > 0 && hasApi("setHealth")) {
+    try {
+      api.setHealth(playerId, Math.max(1, Math.round(session.vitals.health)));
+    } catch (_) {}
+  }
+  return healed;
 }
 
 /** Arme tenue par le joueur, si elle fait partie de la base. */

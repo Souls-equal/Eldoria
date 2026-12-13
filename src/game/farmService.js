@@ -123,7 +123,16 @@ export function useConsumable(playerId, session, itemId) {
     session.vitals.stamina = Math.min(session.vitals.maxStamina, session.vitals.stamina + entry.amount);
   } else if (entry.effect === "attack") {
     session.buffs.attackBonus = entry.amount / 100;
-    session.buffs.attackUntil = now + 60_000;
+    session.buffs.attackUntil = now + (entry.seconds || 60) * 1000;
+  } else if (entry.effect === "haste") {
+    session.buffs.hasteBonus = entry.amount / 100;
+    session.buffs.hasteUntil = now + (entry.seconds || 45) * 1000;
+  } else if (entry.effect === "mining") {
+    session.buffs.miningBonus = entry.amount / 100;
+    session.buffs.miningUntil = now + (entry.seconds || 120) * 1000;
+  } else if (entry.effect === "regen") {
+    session.buffs.regenPerSecond = entry.amount;
+    session.buffs.regenUntil = now + (entry.seconds || 20) * 1000;
   }
   if (hasApi("setHealth")) {
     try {

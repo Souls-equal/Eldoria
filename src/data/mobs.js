@@ -113,8 +113,8 @@ export const MOBS = [
   },
   {
     id: "spider",
-    name: "Giant Spider",
-    type: "Spider",
+    name: "Giant Stalker",
+    type: "Stalker",
     family: "beast",
     level: 16,
     ecology: "forest",
@@ -239,8 +239,8 @@ export const MOBS = [
   },
   {
     id: "ice_golem",
-    name: "Ice Golem",
-    type: "Ice Golem",
+    name: "Frost Golem",
+    type: "Frost Golem",
     family: "construct",
     level: 46,
     ecology: "frozen",
@@ -271,8 +271,8 @@ export const MOBS = [
   /* ---------------------------------------------------------- The Rift (elite zone) */
   {
     id: "void_sentinel",
-    name: "Void Sentinel",
-    type: "Void Wraith",
+    name: "Frost Sentinel",
+    type: "Frost Wraith",
     family: "void",
     level: 55,
     ecology: "rift",
@@ -348,7 +348,7 @@ export const BOSSES = [
   {
     id: "frostheart",
     name: "Frostheart",
-    type: "Ice Golem",
+    type: "Frost Golem",
     level: 46,
     ecology: "frozen",
     health: 18000,
@@ -364,7 +364,7 @@ export const BOSSES = [
   {
     id: "rift_sovereign",
     name: "The Rift Sovereign",
-    type: "Void Wraith",
+    type: "Frost Wraith",
     level: 60,
     ecology: "rift",
     health: 40000,

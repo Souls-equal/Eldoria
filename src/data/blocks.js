@@ -1,37 +1,35 @@
 /*
- * Blocs du monde utilisés par Eldoria - une seule liste, une seule raison.
+ * Blocs du monde - la seule liste de blocs que le code a le droit d'écrire.
  *
- * Ces noms sont des **blocs de monde** (ce que `api.setBlock` écrit), pas des
- * objets d'inventaire : la liste du jeu pour les objets ne les contient pas, et le
- * build ne prétend donc pas les vérifier. Chacun est utilisé par les projets
- * Bloxd précédents du propriétaire (Dungeon-Break, Golf-Rush, christmas-party) ou
- * est un bloc de base de Bloxd, et se vérifie en jeu en une seconde avec
- * `/eld debug` si un doute subsiste.
+ * Chaque nom est la **racine** d'un bloc de `src/data/block-names.txt` (la liste
+ * officielle Bloxd). Le build vérifie cette table contre la liste et échoue sur un
+ * nom inconnu : `setBlock` avec un nom que le jeu ne connaît pas ne lève pas, il
+ * ne fait simplement rien — un village invisible serait alors un bug silencieux.
  *
- * Règle : le code n'écrit que ces blocs-là. Ajouter un bloc inconnu à cette liste
- * est un choix explicite, jamais un effet de bord.
+ * Règle : le code n'écrit que ces blocs-là. Ajouter un bloc à cette table est un
+ * choix explicite, jamais un effet de bord.
  */
 
 export const BLOCKS = {
-  air: "Air",
+  air: "Air", // convention du moteur, pas un bloc de la liste
   bedrock: "Bedrock",
   stone: "Stone",
+  smoothStone: "Smooth Stone",
   stoneBricks: "Stone Bricks",
-  cobblestone: "Cobblestone",
   grass: "Grass Block",
   dirt: "Dirt",
-  dirtPath: "Dirt Path",
+  dirtPath: "Dirt",
   gravel: "Gravel",
   sand: "Sand",
   snow: "Snow",
-  snowBlock: "Snow Block",
+  packedSnow: "Packed Snow",
   ice: "Ice",
   clay: "Clay",
   glass: "Glass",
   water: "Water",
+  // Lava existe dans la liste officielle (elle precede "Placed Lava").
   lava: "Lava",
   obsidian: "Obsidian",
-  gravelPath: "Gravel",
   mapleLog: "Maple Log",
   mapleLeaves: "Maple Leaves",
   maplePlanks: "Maple Wood Planks",
@@ -42,12 +40,13 @@ export const BLOCKS = {
   moonstoneOre: "Moonstone Ore",
   chest: "Chest",
   lantern: "Lantern",
+  torch: "Torch",
 };
 
 /** Un nom de bloc connu du jeu ? Utilisé par les diagnostics, jamais par le rendu. */
 export function isKnownBlock(name) {
-  return Object.values(BLOCKS).includes(name);
+  return Object.values(BLOCKS).includes(name) || name === BLOCKS.air;
 }
 
-/** Bloc de récolte épuisé : minéral, remis en place après un délai. */
+/** Bloc de récolte épuisé : une ressource minérale, remise en place après un délai. */
 export const DEPLETED = BLOCKS.bedrock;

@@ -77,7 +77,7 @@ outil pour récolter.
 npm install
 npm run build   # génère world-code/worldCode.js et vérifie le bundle
 npm run check   # bundle à jour + syntaxe de chaque module
-npm test        # 53 tests : unitaires purs + bout en bout sur le vrai bundle
+npm test        # 57 tests : unitaires purs + bout en bout sur le vrai bundle
 npm run watch   # reconstruit à chaque sauvegarde
 ```
 
@@ -94,7 +94,7 @@ Les 35 tests unitaires fixent les tirages et vérifient les règles : courbe d'X
 plafonds d'attributs, critique, esquive, mitigation, stamina, piles d'inventaire,
 butin, parcelles, validation de sauvegarde.
 
-Les 18 tests de bout en bout chargent le **vrai bundle** dans un faux serveur
+Les 20 tests de bout en bout chargent le **vrai bundle** dans un faux serveur
 Bloxd (`tests/support/harness.js`) et vérifient le parcours réel : connexion,
 classe, XP, combat, PvP refusé au village, PNJ, récolte, reconnexion, mort,
 contrats, ferme, succès, et l'absence d'emoji ou de couleur invalide dans l'UI.
