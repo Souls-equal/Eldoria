@@ -88,6 +88,14 @@ function validateItemNames(code) {
       if (!itemNames.has(name)) missing.add(name);
     }
   }
+  // Ce que le code **donne** : les cultures de la ferme. Un nom absent ici ne
+  // lève pas en jeu, `giveItem` ne fait rien et le joueur récolte pour rien.
+  try {
+    const farming = fs.readFileSync(path.join(ROOT, "src", "core", "farming.js"), "utf8");
+    for (const match of farming.matchAll(/item:\s*"([^"]+)"/g)) {
+      if (!itemNames.has(match[1])) missing.add(match[1]);
+    }
+  } catch (_) {}
   if (missing.size) {
     throw new Error(`Items the game does not know: ${[...missing].join(", ")}`);
   }

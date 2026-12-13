@@ -9,11 +9,15 @@
 
 export const FARM_PLOTS = 5;
 
+/*
+ * `item` est un **objet d'inventaire réel** : le build vérifie ce nom contre
+ * `src/data/item-names.txt`. Une culture ne rend jamais un bloc.
+ */
 export const CROP_TYPES = [
-  { id: "cranberry", label: "Cranberry", block: "Beetroots", seconds: 45, money: 12, xp: 6, food: 0 },
-  { id: "wheat", label: "Wheat", block: "Wheat", seconds: 70, money: 20, xp: 10, food: 0 },
-  { id: "corn", label: "Corn", block: "Corn", seconds: 100, money: 32, xp: 16, food: 0 },
-  { id: "pumpkin", label: "Pumpkin", block: "Pumpkin", seconds: 140, money: 50, xp: 24, food: 0 },
+  { id: "cranberry", label: "Cranberry", crop: "Bowl of Cranberries", item: "Bowl of Cranberries", seconds: 45, money: 12, xp: 6, amount: 1 },
+  { id: "wheat", label: "Wheat", crop: "Bread", item: "Bread", seconds: 70, money: 20, xp: 10, amount: 1 },
+  { id: "corn", label: "Corn", crop: "Corn", item: "Corn", seconds: 100, money: 32, xp: 16, amount: 2 },
+  { id: "pumpkin", label: "Pumpkin", crop: "Pumpkin Pie", item: "Pumpkin Pie", seconds: 140, money: 50, xp: 24, amount: 1 },
 ];
 
 /** Type de plante d'une parcelle (déterministe). */
